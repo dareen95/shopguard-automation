@@ -1,104 +1,174 @@
-# Playwright Automation Framework
+# ShopGuard Automation
 
-<div dir="rtl">
+[![Playwright Tests](https://github.com/dareen95/shopguard-automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/dareen95/shopguard-automation/actions/workflows/playwright.yml)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)
 
-مشروع أتوميشن كامل بـ **Playwright + TypeScript** يغطي:
+An end-to-end test automation framework built with **Playwright** and **TypeScript**, covering both **UI** and **API** testing.
 
-| النوع | الموقع | عدد الاختبارات تقريباً |
+It tests a demo e-commerce store and a booking REST API, with a focus on clean structure, stable tests and clear reporting.
+
+> Practice targets: [SauceDemo](https://www.saucedemo.com) (UI) and [Restful-Booker](https://restful-booker.herokuapp.com) (API)
+
+---
+
+## Highlights
+
+- **65 automated tests**: 51 UI + 14 API
+- **Page Object Model** with reusable components
+- **Custom fixtures** (for example, a ready logged-in session)
+- **Data-driven tests** for negative scenarios
+- **Full end-to-end purchase journey**, split into readable steps with screenshots
+- **API testing**: full CRUD, auth tokens, status codes and schema checks
+- **Network mocking**, performance checks and an accessibility audit (axe-core)
+- **Cross-browser**: Chromium, Firefox, WebKit, plus mobile emulation
+- **Rich reports**: HTML, JUnit and JSON, with screenshots, video and trace on failure
+- **CI/CD** with GitHub Actions on every push and pull request, plus a daily schedule
+
+---
+
+## Test Coverage
+
+| Area | Spec file | What is covered |
 |---|---|---|
-| UI Testing | [SauceDemo](https://www.saucedemo.com) | ~50 |
-| API Testing | [Restful-Booker](https://restful-booker.herokuapp.com) | 14 |
+| Login | `login.spec.ts` | Valid login, 8 data-driven negative cases (wrong password, empty fields, locked user, SQL injection, case sensitivity), logout, protected pages, masked password |
+| Inventory | `inventory.spec.ts` | Product listing, prices against the catalog, sorting (A-Z, Z-A, price low/high), add/remove, product details, reset app state |
+| Cart | `cart.spec.ts` | Items and prices in the cart, remove items, persistence after reload, empty cart, continue shopping |
+| Checkout | `checkout.spec.ts` | Required-field validation, subtotal/tax/total calculation, cancel flows, order completion, special characters |
+| E2E | `e2e-purchase.spec.ts` | Full journey: login, sort, product details, cart, checkout, logout |
+| Known bugs | `special-users.spec.ts` | Detects intentional bugs in the demo app (`problem_user`) and checks `performance_glitch_user` login time |
+| Network & performance | `network-and-performance.spec.ts` | Blocking images with route mocking, no 5xx responses, page load time |
+| Accessibility | `accessibility.spec.ts` | WCAG 2 A/AA audit with axe-core (report only) |
+| API | `booking.spec.ts` | Health check, auth (valid/invalid), create, read, filter, update (PUT/PATCH), delete, 403 without token, 404, invalid payload |
 
-## ⚡ التشغيل بأسرع طريقة
+---
 
-1. نزّلي **Node.js (LTS)** من https://nodejs.org وثبّتيه (مرة وحدة بس).
-2. فكّي الضغط عن المجلد.
-3. **ويندوز:** دبل كليك على `run.bat`
-   **ماك / لينكس:** افتحي Terminal بالمجلد واكتبي `bash run.sh`
-4. أول مرة رح ينزّل الباكجات والمتصفحات (بدها نت، تقريباً 5 دقايق).
-5. رح تطلعلك قائمة، اختاري:
-   - **2** إذا بدك تشوفي المتصفح وهو بيشتغل قدامك 👀
-   - **3** للـ UI Mode التفاعلي (أحلى خيار للعرض: بتختاري التست وبتشوفي كل خطوة)
-   - **1** لتشغيل كل شي بسرعة
+## Tech Stack
 
-بعد ما يخلص التشغيل، التقرير بيفتح لحاله بالمتصفح.
+| Tool | Purpose |
+|---|---|
+| Playwright Test | Test runner, browser automation, API requests |
+| TypeScript | Language |
+| @axe-core/playwright | Accessibility checks |
+| GitHub Actions | Continuous integration |
 
-## 🧪 الأوامر يدوياً (من Terminal)
+---
 
-```bash
-npm install
-npx playwright install
-
-npm test                    # UI (Chrome) + API
-npm run test:headed         # تشوفي المتصفح وهو شغال
-npm run test:ui             # UI Mode التفاعلي
-npm run test:smoke          # Smoke بس
-npm run test:regression     # Regression
-npm run test:api            # API بس
-npm run test:cross-browser  # Chrome + Firefox + Safari
-npm run test:mobile         # موبايل (Pixel 5)
-npm run report              # فتح آخر تقرير
-npm run codegen             # تسجيل تست جديد بالماوس
-```
-
-تشغيل تست واحد: `npx playwright test tests/ui/login.spec.ts --headed`
-
-## 📁 هيكل المشروع
+## Project Structure
 
 ```
-├── api/                    # API client (BookingApi)
-├── fixtures/               # Custom fixtures (loggedInPage, page objects)
-├── pages/                  # Page Object Model
+shopguard-automation/
+├── api/
+│   └── BookingApi.ts              # API client + schema check
+├── fixtures/
+│   └── test-fixtures.ts           # Custom fixtures (page objects, loggedInPage)
+├── pages/                         # Page Object Model
 │   ├── components/Header.ts
-│   ├── LoginPage.ts  InventoryPage.ts  ProductPage.ts
-│   ├── CartPage.ts   CheckoutPage.ts
-├── test-data/              # users, products, messages, booking builder
+│   ├── LoginPage.ts
+│   ├── InventoryPage.ts
+│   ├── ProductPage.ts
+│   ├── CartPage.ts
+│   └── CheckoutPage.ts
+├── test-data/                     # Users, products, messages, booking builder
 ├── tests/
-│   ├── ui/
-│   │   ├── login.spec.ts                 # إيجابي + سلبي data-driven + logout + security
-│   │   ├── inventory.spec.ts             # عرض المنتجات، الترتيب ×4، السلة، التفاصيل
-│   │   ├── cart.spec.ts                  # إضافة/حذف، reload، continue shopping
-│   │   ├── checkout.spec.ts              # validation، حساب الضريبة والمجموع، إتمام الطلب
-│   │   ├── e2e-purchase.spec.ts          # رحلة كاملة بخطوات + screenshots
-│   │   ├── special-users.spec.ts         # اكتشاف bugs حقيقية (problem_user)
-│   │   ├── network-and-performance.spec.ts # mocking، 5xx، زمن التحميل
-│   │   └── accessibility.spec.ts         # فحص axe (تقرير فقط)
-│   └── api/booking.spec.ts               # CRUD كامل + auth + negative
+│   ├── ui/                        # UI specs
+│   └── api/                       # API specs
 ├── utils/helpers.ts
 ├── playwright.config.ts
-├── .github/workflows/playwright.yml      # CI على GitHub Actions
-├── run.bat / run.sh                      # تشغيل بضغطة
+├── .github/workflows/playwright.yml
+└── run.bat / run.sh               # One-click launcher menu
 ```
 
-## 🏷️ Tags
+---
+
+## Getting Started
+
+### Prerequisites
+- [Node.js](https://nodejs.org) 18 or newer
+
+### Installation
+```bash
+git clone https://github.com/dareen95/shopguard-automation.git
+cd shopguard-automation
+npm install
+npx playwright install
+```
+
+### One-click run (Windows)
+Double-click `run.bat`. A menu opens where you choose what to run. On macOS or Linux, run `bash run.sh`.
+
+---
+
+## Running Tests
+
+| Command | Description |
+|---|---|
+| `npm test` | UI (Chromium) + API tests |
+| `npm run test:headed` | Run with a visible browser |
+| `npm run test:ui` | Playwright UI Mode (interactive) |
+| `npm run test:smoke` | Smoke tests only |
+| `npm run test:regression` | Regression tests |
+| `npm run test:api` | API tests only |
+| `npm run test:cross-browser` | Chromium + Firefox + WebKit |
+| `npm run test:mobile` | Mobile emulation (Pixel 5) |
+| `npm run report` | Open the last HTML report |
+
+Run a single file:
+```bash
+npx playwright test tests/ui/login.spec.ts --headed
+```
+
+### Tags
+Tests are tagged so you can run any group with `--grep`:
 
 `@smoke` `@regression` `@e2e` `@api` `@performance` `@a11y` `@bug`
-مثال: `npx playwright test --grep @smoke`
 
-## 📊 التقارير والنتائج
-
-كلها بمجلد `reports/`:
-- `reports/html/` تقرير HTML تفاعلي (خطوات، screenshots، فيديو، trace)
-- `reports/junit.xml` لأدوات CI / Jira
-- `reports/results.json`
-- عند الفشل: **Screenshot + Video + Trace** تلقائياً. افتحي الـ trace من التقرير لتشوفي كل خطوة (DOM، network، console).
-
-## ℹ️ ملاحظات
-
-- اختبارات `special-users` مكتوبة بـ `test.fail()` لأنها بتكشف bugs موجودة عن قصد بالموقع، فبتظهر **expected to fail** (يعني الأتوميشن مسك البق ✅).
-- اختبارات الـ Accessibility للتقرير بس وما بتفشّل التشغيل، النتائج بالـ annotations والـ attachments.
-- Restful-Booker سيرفر مجاني وأحياناً بطيء أو بيوقع، إذا فشلت تستات الـ API فجأة جربي كمان مرة.
-- لتغيير الموقع: `BASE_URL=https://... npm test` أو عدّلي `playwright.config.ts`.
-
-## ✍️ إضافة تست جديد
-
-```ts
-import { test, expect } from '../../fixtures/test-fixtures';
-
-test('my new test', { tag: '@regression' }, async ({ loggedInPage, header }) => {
-  await loggedInPage.addToCart('Sauce Labs Onesie');
-  await header.expectCartCount(1);
-});
+```bash
+npx playwright test --grep @smoke
 ```
 
-</div>
+---
+
+## Reports
+
+Everything is saved in the `reports/` folder:
+
+| Output | Location |
+|---|---|
+| HTML report (steps, screenshots, attachments) | `reports/html/` |
+| JUnit XML (for CI tools) | `reports/junit.xml` |
+| JSON results | `reports/results.json` |
+| Screenshots, videos and traces of failed tests | `reports/test-results/` |
+
+Open a trace from the HTML report to replay a failed test step by step, including the DOM, network and console.
+
+---
+
+## Design Decisions
+
+- **No hard waits.** Tests rely on Playwright auto-waiting and web-first assertions such as `toHaveText` and `toBeVisible`.
+- **Stable locators.** `data-test` attributes (set as `testIdAttribute`) and role-based locators. Products are found by exact name, not by position.
+- **Independent tests.** Every UI test gets a fresh browser context, so there is no shared state between tests.
+- **Retries as a safety net only.** 1 retry locally and 2 in CI, with trace and video kept on failure so a flaky run can be investigated.
+- **Known bugs stay visible.** Tests for intentional demo-app bugs are marked with `test.fail()`, so they show as expected failures instead of being hidden.
+- **Serial API flow.** The CRUD tests run in order, because each step uses the booking created before it.
+
+---
+
+## Configuration
+
+The target sites can be changed with environment variables:
+
+```bash
+BASE_URL=https://your-app.com API_URL=https://your-api.com npm test
+```
+
+---
+
+## Author
+
+**Dareen Mazen**
+QA Engineer
+
+[LinkedIn](https://www.linkedin.com/in/your-profile) · [GitHub](https://github.com/dareen95)
