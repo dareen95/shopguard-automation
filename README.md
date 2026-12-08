@@ -171,4 +171,4 @@ BASE_URL=https://your-app.com API_URL=https://your-api.com npm test
 **Dareen Mazen**
 QA Engineer
 
-[LinkedIn](https://www.linkedin.com/in/your-profile) · [GitHub](https://github.com/dareen95)
+[LinkedIn](https://www.linkedin.com/in/dareen-mazen-k-bb1b78223/)· [GitHub](https://github.com/dareen95)
